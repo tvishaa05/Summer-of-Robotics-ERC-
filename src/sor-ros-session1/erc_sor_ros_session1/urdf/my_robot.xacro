@@ -1,0 +1,136 @@
+<?xml version='1.0'?>
+
+<robot name="my_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Include materials -->
+  <xacro:include filename="$(find erc_sor_ros_session1)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find erc_sor_ros_session1)/urdf/sor_bot.gazebo"/>
+
+  <!-- STEP 1 - Robot footprint -->
+  <link name="base_footprint"></link>
+
+  <!-- Reusable inertia macro for a box -->
+  <xacro:macro name="box_inertia" params="m l w h">
+    <inertia ixx="${(m*(w*w+h*h))/12}" ixy="0" ixz="0"
+             iyy="${(m*(l*l+h*h))/12}" iyz="0"
+             izz="${(m*(l*l+w*w))/12}"
+    />
+  </xacro:macro>
+
+  <!-- Reusable inertia macro for a cylinder (wheel) -->
+  <xacro:macro name="cylinder_inertia" params="m r h">
+    <inertia ixx="${(m*(3*r*r+h*h))/12}" ixy="0" ixz="0"
+             iyy="${(m*(3*r*r+h*h))/12}" iyz="0"
+             izz="${(m*r*r)/2}"
+    />
+  </xacro:macro>
+
+  <!-- STEP 2 - Robot chassis = base_link -->
+  <joint name="base_footprint_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="base_footprint"/>
+    <child link="base_link" />
+  </joint>
+
+  <link name='base_link'>
+    <pose>0 0 0.1 0 0 0</pose>
+
+    <inertial>
+      <mass value="15.0"/>
+      <origin xyz="0.0 0 0" rpy="0 0 0"/>
+      <xacro:box_inertia m="15.0" l="0.4" w="0.2" h="0.1"/>
+    </inertial>
+
+    <collision name='collision'>
+      <origin xyz="0 0 0" rpy="0 0 0"/> 
+      <geometry>
+        <box size=".4 .2 .1"/>
+      </geometry>
+    </collision>
+
+    <visual name='base_link_visual'>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size=".4 .2 .1"/>
+      </geometry>
+      <material name="orange"/>  <!-- ADD: chassis color -->
+    </visual>
+  </link>
+
+  <!-- STEP 3 - Wheel macro: reusable wheel definition -->
+  <xacro:macro name="wheel" params="prefix y_pos">
+    <joint type="continuous" name="${prefix}_wheel_joint">
+      <origin xyz="0 ${y_pos} 0" rpy="0 0 0"/>
+      <child link="${prefix}_wheel"/>
+      <parent link="base_link"/>
+      <axis xyz="0 1 0" rpy="0 0 0"/>
+      <limit effort="100" velocity="10"/>
+      <dynamics damping="1.0" friction="1.0"/>
+    </joint>
+
+    <link name='${prefix}_wheel'>
+      <inertial>
+        <mass value="5.0"/>
+        <origin xyz="0 0 0" rpy="0 1.5707 1.5707"/>
+        <xacro:cylinder_inertia m="5.0" r="0.1" h="0.05"/>
+      </inertial>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 1.5707 1.5707"/> 
+        <geometry>
+          <cylinder radius=".1" length=".05"/>
+        </geometry>
+      </collision>
+
+      <visual name='${prefix}_wheel_visual'>
+        <origin xyz="0 0 0" rpy="0 1.5707 1.5707"/>
+        <geometry>
+          <cylinder radius=".1" length=".05"/>
+        </geometry>
+        <material name="green"/>  <!-- ADD: wheel color -->
+      </visual>
+    </link>
+  </xacro:macro>
+
+  <!-- STEP 4 - Use the macro to create both wheels -->
+  <xacro:wheel prefix="left" y_pos="0.15"/>
+  <xacro:wheel prefix="right" y_pos="-0.15"/>
+
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_wheel"/>
+    <origin xyz="-0.18 0 -0.06" rpy="0 0 0"/>
+  </joint>
+
+  <link name="caster_wheel">
+
+    <inertial>
+      <mass value="2.0"/>
+      <origin xyz="0 0 0"/>
+      <inertia
+        ixx="0.01"
+        ixy="0"
+        ixz="0"
+        iyy="0.01"
+        iyz="0"
+        izz="0.01"/>
+    </inertial>
+
+    <collision>
+      <geometry>
+        <sphere radius="0.06"/>
+      </geometry>
+    </collision>
+
+    <visual>
+      <geometry>
+        <sphere radius="0.06"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+
+  </link>
+
+  <xacro:include filename="$(find erc_sor_ros_session1)/urdf/sor_bot.gazebo"/>
+
+</robot>
