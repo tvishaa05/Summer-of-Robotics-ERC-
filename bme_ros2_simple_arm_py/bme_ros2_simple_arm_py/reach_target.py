@@ -73,8 +73,16 @@ class ReachTargetNode(Node):
         self.published = False
         self.timer = self.create_timer(0.5, self.try_publish)
 
+        self.done = False
+        self.ticks_since_publish = 0
+
     def try_publish(self):
         if self.published:
+            # Keep spinning a little longer after publishing so the message
+            # actually reaches the controller before the node exits.
+            self.ticks_since_publish += 1
+            if self.ticks_since_publish >= 3:
+                self.done = True
             return
 
         # Wait until the arm_controller has actually subscribed, otherwise
@@ -101,12 +109,14 @@ def main(args=None):
     rclpy.init(args=args)
     node = ReachTargetNode()
     try:
-        rclpy.spin(node)
+        while rclpy.ok() and not node.done:
+            rclpy.spin_once(node, timeout_sec=0.5)
     except KeyboardInterrupt:
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':
