@@ -1,9 +1,6 @@
 <?xml version="1.0"?>
 
-<robot>
-
-    <!-- STEP 3 - RViz colors -->
-  <xacro:include filename="$(find bme_ros2_simple_arm)/urdf/materials.xacro" />
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <material name="black">
     <color rgba="0.0 0.0 0.0 1.0"/>
