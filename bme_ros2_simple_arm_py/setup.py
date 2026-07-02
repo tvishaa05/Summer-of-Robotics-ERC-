@@ -20,6 +20,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
+            'reach_target = bme_ros2_simple_arm_py.reach_target:main',
         ],
     },
 )
